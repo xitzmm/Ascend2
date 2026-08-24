@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ASCEND">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0b0e">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+    <title>ASCEND · Mobile</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --bg: #0a0b0e;
+            --card: #13161a;
+            --line: #2a2f3a;
+            --text: #f0f2f5;
+            --muted: #8a909e;
+            --accent: #e6b84b;
+            --safe-top: env(safe-area-inset-top, 16px);
+            --safe-bottom: env(safe-area-inset-bottom, 16px);
+        }
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* ===== APP SHELL ===== */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: var(--safe-top) 12px var(--safe-bottom);
+            position: relative;
+            overflow: hidden;
+        }
+        /* ===== HEADER ===== */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 4px 12px;
+            flex-shrink: 0;
+        }
+        .app-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #e6b84b, #d4a03a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .app-header .header-rank {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: right;
+        }
+        .app-header .header-rank span {
+            display: block;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 14px;
+        }
+        /* ===== PAGE CONTAINER ===== */
+        .pages {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+        .page {
+            position: absolute;
+            inset: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0 2px 80px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            visibility: hidden;
+        }
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            visibility: visible;
+        }
+        .page::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+        }
+        /* ===== BOTTOM NAVIGATION ===== */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--card);
+            border-top: 1px solid var(--line);
+            padding: 4px 0 var(--safe-bottom);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            min-height: 60px;
+        }
+        .bottom-nav button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 500;
+            padding: 4px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            transition: color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            min-height: 50px;
+            min-width: 50px;
+            position: relative;
+        }
+        .bottom-nav button .nav-icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+        .bottom-nav button.active {
+            color: var(--accent);
+        }
+        .bottom-nav button.active::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 4px;
+        }
+        /* ===== CARD ===== */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 8px 0;
+            border: 1px solid var(--line);
+        }
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        /* ===== HOME GRID ===== */
+        .home-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .home-grid .home-btn {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            width: 100%;
+        }
+        .home-grid .home-btn:active {
+            transform: scale(0.94);
+            border-color: var(--accent);
+            background: #1a1f28;
+        }
+        .home-grid .home-btn .icon {
+            font-size: 28px;
+        }
+        .home-grid .home-btn .label {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        /* ===== RANK DISPLAY ===== */
+        .rank-display {
+            text-align: center;
+            padding: 12px 0;
+        }
+        .rank-display .big-rank {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 0 30px rgba(230, 184, 75, 0.15);
+        }
+        .rank-display .sub-rank {
+            font-size: 13px;
+            color: var(--muted);
+        }
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: #0d0f12;
+            color: var(--text);
+            font-size: 16px;
+            font-family: inherit;
+            transition: border 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(230, 184, 75, 0.1);
+        }
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a909e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #e6b84b, #d4a03a);
+            color: #0a0b0e;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            touch-action: manipulation;
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+            opacity: 0.8;
+        }
+        .btn-secondary {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .btn-secondary:active {
+            background: var(--line);
+        }
+        .btn-danger {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid #ff3333;
+            background: transparent;
+            color: #ff3333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            touch-action: manipulation;
+            width: 100%;
+        }
+        .btn-danger:active {
+            background: #ff333322;
+        }
+        /* ===== EXERCISE LIST ===== */
+        .exercise-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            -webkit-overflow-scrolling: touch;
+        }
+        .exercise-item {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background 0.15s;
+        }
+        .exercise-item:active {
+            background: #1a1f28;
+        }
+        .exercise-item:last-child {
+            border-bottom: none;
+        }
+        .exercise-item .ex-name {
+            font-weight: 500;
+        }
+        .exercise-item .ex-group {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        /* ===== LIFTS LIST ===== */
+        .lift-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .lift-item:last-child {
+            border-bottom: none;
+        }
+        .lift-item .lift-info {
+            flex: 1;
+        }
+        .lift-item .lift-info .name {
+            font-weight: 500;
+        }
+        .lift-item .lift-info .details {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .lift-item .lift-rank-badge {
+            font-size: 13px;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 20px;
+            background: #1a1f28;
+        }
+        .lift-rank-badge.gold {
+            color: #f5c842;
+        }
+        .lift-rank-badge.silver {
+            color: #a8b5c0;
+        }
+        .lift-rank-badge.bronze {
+            color: #cd7f4a;
+        }
+        .lift-rank-badge.wood {
+            color: #6a8a6a;
+        }
+        .lift-rank-badge.platinum {
+            color: #7ec8e3;
+        }
+        .lift-rank-badge.diamond {
+            color: #b9f2ff;
+        }
+        .lift-rank-badge.champion {
+            color: #ff6b35;
+        }
+        .lift-rank-badge.titan {
+            color: #ff4500;
+        }
+        .lift-rank-badge.olympian {
+            color: #ffd700;
+        }
+        /* ===== NOTES ===== */
+        .note-editor {
+            background: #0d0f12;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .note-editor textarea {
+            width: 100%;
+            min-height: 80px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            font-family: inherit;
+            outline: none;
+            padding: 4px 0;
+        }
+        .note-editor textarea::placeholder {
+            color: var(--muted);
+            font-style: italic;
+        }
+        .note-editor .editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
+        }
+        .note-editor .editor-actions button {
+            padding: 6px 16px;
+            font-size: 13px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            font-weight: 500;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .note-editor .editor-actions button:active {
+            transform: scale(0.95);
+        }
+        .note-editor .editor-actions button.save-btn {
+            background: var(--accent);
+            color: #0a0b0e;
+            border-color: var(--accent);
+        }
+        .note-item {
+            background: #0d0f12;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: border-color 0.2s;
+        }
+        .note-item:active {
+            border-color: var(--accent);
+            background: #1a1f28;
+        }
+        .note-item .note-date {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .note-item .note-preview {
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 4px 0 8px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .note-item .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .note-item .note-actions button {
+            padding: 4px 12px;
+            font-size: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .note-item .note-actions button:active {
+            background: #1a1f28;
+        }
+        .note-item .note-actions button.delete-btn:active {
+            background: #3a1a1a;
+            border-color: #ff3333;
+            color: #ff3333;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+        .empty-state .empty-icon {
+            font-size: 44px;
+            margin-bottom: 10px;
+        }
+        .empty-state .empty-text {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .empty-state .empty-sub {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+        /* ===== RANKINGS ===== */
+        .rank-grid .rank-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #0d0f12;
+            border-radius: 30px;
+            border-left: 6px solid #e6b84b;
+            margin-bottom: 4px;
+        }
+        .rank-grid .rank-row .rank-name {
+            font-weight: 700;
+            width: 70px;
+            color: #e6b84b;
+            font-size: 14px;
+        }
+        .rank-grid .rank-row .rank-lp {
+            width: 50px;
+            font-weight: 600;
+            color: #aaa;
+            font-size: 13px;
+        }
+        .rank-grid .rank-row .rank-desc {
+            flex: 1;
+            font-size: 12px;
+            color: #b0b6c2;
+        }
+        /* ===== TOOLTIP ===== */
+        .svg-tooltip {
+            display: none;
+            position: absolute;
+            background: rgba(10, 11, 14, 0.95);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12px;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            pointer-events: none;
+            max-width: 200px;
+        }
+        .svg-tooltip .tooltip-title {
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .svg-tooltip .tooltip-rank {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .svg-tooltip .tooltip-lifts {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        /* ===== SVG BODY MAP ===== */
+        .body-map-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .body-map-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            width: 100%;
+        }
+        .body-map-col {
+            flex: 1;
+            max-width: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .body-map-col .view-label {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+        .body-svg {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.85));
+        }
+        .muscle-path {
+            fill: #12151b;
+            stroke: #222733;
+            stroke-width: 1;
+            stroke-linejoin: round;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .muscle-path:active {
+            stroke: #ffffff !important;
+            stroke-width: 2px !important;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.9)) !important;
+        }
+        .bone-path {
+            fill: #08090b;
+            stroke: #181b22;
+            stroke-width: 1;
+        }
+        /* ===== LEGEND ===== */
+        .legend-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #0d0f12;
+            border-radius: 30px;
+            border: 1px solid var(--line);
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .legend-bar .legend-label {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .legend-gradient {
+            flex: 1;
+            height: 6px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #1a3a5c, #2a7a8a, #4aaa6a, #e6b84b, #e67a3a, #ff3333);
+            min-width: 60px;
+        }
+        .legend-dots {
+            display: flex;
+            gap: 4px;
+        }
+        .legend-dots .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .rank-emoji-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px 8px;
+            font-size: 11px;
+            color: var(--muted);
+            padding: 4px 0;
+        }
+        .rank-emoji-row span {
+            background: #0d0f12;
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+        }
+        /* ===== UTILITY ===== */
+        .text-center {
+            text-align: center;
+        }
+        .text-muted {
+            color: var(--muted);
+        }
+        .text-accent {
+            color: var(--accent);
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+        .gap-4 {
+            gap: 4px;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        /* ===== SCROLLBAR HIDE ===== */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+        /* ===== RESPONSIVE ===== */
+        @media(max-width: 400px) {
+            .home-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 6px;
+            }
+            .home-grid .home-btn {
+                padding: 12px 4px;
+                min-height: 56px;
+                font-size: 10px;
+            }
+            .home-grid .home-btn .icon {
+                font-size: 20px;
+            }
+            .home-grid .home-btn .label {
+                font-size: 9px;
+            }
+            .body-map-col {
+                max-width: 150px;
+            }
+            .bottom-nav button {
+                font-size: 8px;
+                padding: 2px 4px;
+                min-height: 44px;
+                min-width: 44px;
+            }
+            .bottom-nav button .nav-icon {
+                font-size: 20px;
+            }
+            .app-header h1 {
+                font-size: 1.2rem;
+            }
+            .rank-display .big-rank {
+                font-size: 24px;
+            }
+        }
+        @media(min-width: 481px) {
+            .app {
+                max-width: 480px;
+                border-left: 1px solid var(--line);
+                border-right: 1px solid var(--line);
+                box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+            }
+        }
+        @media(orientation: landscape) and (max-height: 500px) {
+            .app-header {
+                padding: 4px 4px 6px;
+            }
+            .app-header h1 {
+                font-size: 1.2rem;
+            }
+            .bottom-nav {
+                padding: 2px 0 var(--safe-bottom);
+            }
+            .bottom-nav button {
+                min-height: 36px;
+                font-size: 8px;
+            }
+            .bottom-nav button .nav-icon {
+                font-size: 18px;
+            }
+            .page {
+                padding-bottom: 60px;
+            }
+            .body-map-col {
+                max-width: 140px;
+            }
+            .body-svg {
+                max-height: 280px;
+            }
+        }
+        /* ===== NOTCH SAFE AREAS ===== */
+        @supports(padding: max(0px)) {
+            .app {
+                padding-left: max(12px, env(safe-area-inset-left));
+                padding-right: max(12px, env(safe-area-inset-right));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <header class="app-header">
+            <h1>ASCEND</h1>
+            <div class="header-rank">
+                RANK
+                <span id="headerRank">—</span>
+            </div>
+        </header>
+
+        <!-- PAGES -->
+        <div class="pages" id="pages">
+            <!-- HOME -->
+            <div class="page active" id="page-home">
+                <div class="home-grid">
+                    <div class="home-btn" data-page="body">
+                        <span class="icon">🔥</span>
+                        <span class="label">Body</span>
+                    </div>
+                    <div class="home-btn" data-page="log">
+                        <span class="icon">🏋️</span>
+                        <span class="label">Log Lift</span>
+                    </div>
+                    <div class="home-btn" data-page="profile">
+                        <span class="icon">👤</span>
+                        <span class="label">Profile</span>
+                    </div>
+                    <div class="home-btn" data-page="lifts">
+                        <span class="icon">📊</span>
+                        <span class="label">My Lifts</span>
+                    </div>
+                    <div class="home-btn" data-page="rankings">
+                        <span class="icon">🏆</span>
+                        <span class="label">Rank</span>
+                    </div>
+                    <div class="home-btn" data-page="notes">
+                        <span class="icon">📝</span>
+                        <span class="label">Notes</span>
+                    </div>
+                </div>
+
+                <div class="card rank-display">
+                    <div class="sub-rank">CURRENT LIFTER RANK</div>
+                    <div class="big-rank" id="homeRank">NO RANK</div>
+                    <div class="sub-rank" id="homeLP">Save a lift to start</div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div class="page" id="page-profile">
+                <div class="card">
+                    <div class="card-title">Profile</div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input id="age" type="number" min="1" max="100" placeholder="25">
+                    </div>
+                    <div class="form-group">
+                        <label>Sex</label>
+                        <select id="sex">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Body Weight (kg)</label>
+                        <input id="bodyweight" type="number" min="20" step="0.1" placeholder="75">
+                    </div>
+                    <button class="btn-primary" id="saveProfileBtn">SAVE PROFILE</button>
+                    <div id="profileMsg" class="text-muted text-center mt-8" style="min-height:20px;"></div>
+                </div>
+            </div>
+
+            <!-- LOG LIFT -->
+            <div class="page" id="page-log">
+                <div class="card">
+                    <div class="card-title">Log a Lift</div>
+                    <div class="form-group">
+                        <label>Search Exercise</label>
+                        <input id="search" placeholder="Search exercises..." oninput="renderExerciseList()" onclick="openExerciseList()">
+                        <div id="exerciseList" class="exercise-list" style="display:none;"></div>
+                        <div id="selectedText" class="text-muted" style="font-size:13px;margin-top:6px;">No exercise selected</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Weight (kg) <span style="color:#666;font-weight:400;" id="weightHint">— total</span></label>
+                        <input id="liftWeight" type="number" min="0" step="0.5" placeholder="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Reps</label>
+                        <input id="liftReps" type="number" min="1" placeholder="10">
+                    </div>
+                    <button class="btn-primary" id="saveLiftBtn">ANALYZE &amp; SAVE</button>
+                    <div id="liftMsg" class="text-muted text-center mt-8" style="min-height:20px;"></div>
+                </div>
+                <div class="card" id="result" style="display:none;">
+                    <div id="resultExercise" class="text-center text-muted"></div>
+                    <div id="resultRank" class="text-center" style="font-size:28px;font-weight:800;color:var(--accent);"></div>
+                    <div id="resultLP" class="text-center text-muted"></div>
+                    <div style="height:6px;background:#1e232b;border-radius:10px;overflow:hidden;margin:8px 0;">
+                        <div id="fill" style="height:100%;width:0;background:linear-gradient(90deg,#e6b84b,#f0c85a);border-radius:10px;"></div>
+                    </div>
+                    <div id="explain" class="text-muted" style="font-size:13px;"></div>
+                </div>
+            </div>
+
+            <!-- MY LIFTS -->
+            <div class="page" id="page-lifts">
+                <div class="card">
+                    <div class="card-title">My Lifts</div>
+                    <div id="savedLifts"></div>
+                </div>
+                <div class="card">
+                    <button class="btn-danger" id="clearLiftsBtn">CLEAR ALL LIFT DATA</button>
+                    <div id="clearMsg" class="text-muted text-center mt-8" style="min-height:20px;"></div>
+                    <div class="text-muted" style="font-size:12px;text-align:center;margin-top:4px;">This resets all lift data and ranks. Your Profile stays saved.</div>
+                </div>
+            </div>
+
+            <!-- NOTES -->
+            <div class="page" id="page-notes">
+                <div class="card">
+                    <div class="flex-between">
+                        <span class="card-title">Notes</span>
+                        <span id="noteCount" style="background:var(--accent);color:#0a0b0e;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;">0</span>
+                    </div>
+                    <div class="note-editor">
+                        <textarea id="noteInput" placeholder="Write your note here..." rows="3"></textarea>
+                        <div class="editor-actions">
+                            <button id="cancelNoteBtn">Cancel</button>
+                            <button class="save-btn" id="saveNoteBtn">Save</button>
+                        </div>
+                    </div>
+                    <div id="notesList"></div>
+                </div>
+            </div>
+
+            <!-- BODY MAP -->
+            <div class="page" id="page-body">
+                <div class="card">
+                    <div class="body-map-container" id="bodyMapContainer">
+                        <div id="svgTooltip" class="svg-tooltip">
+                            <div id="ttTitle" class="tooltip-title">Muscle</div>
+                            <div id="ttRank" class="tooltip-rank">Rank</div>
+                            <div id="ttLifts" class="tooltip-lifts">0 lifts</div>
+                        </div>
+                        <div class="body-map-row">
+                            <!-- FRONT -->
+                            <div class="body-map-col">
+                                <svg class="body-svg" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg">
+                                    <g id="front-body">
+                                        <path class="bone-path" d="M88 32 C88 18, 112 18, 112 32 C112 46, 88 46, 88 32Z"/>
+                                        <path class="bone-path" d="M94 46 L106 46 L108 58 L92 58Z"/>
+                                        <path class="muscle-path" data-name="Sternocleidomastoid" data-group="shoulders" d="M94 46 C95 52, 97 58, 98 62 C96 61, 93 54, 91 48Z"/>
+                                        <path class="muscle-path" data-name="Sternocleidomastoid" data-group="shoulders" d="M106 46 C105 52, 103 58, 102 62 C104 61, 107 54, 109 48Z"/>
+                                        <path class="muscle-path" data-name="Trapezius (Upper)" data-group="back" d="M91 50 C84 55, 78 61, 74 65 L84 66 C89 62, 93 57, 95 52Z"/>
+                                        <path class="muscle-path" data-name="Trapezius (Upper)" data-group="back" d="M109 50 C116 55, 122 61, 126 65 L116 66 C111 62, 107 57, 105 52Z"/>
+                                        <path class="muscle-path" data-name="Anterior Deltoid" data-group="shoulders" d="M74 65 C68 68, 62 76, 61 88 C66 89, 72 84, 76 74 C77 70, 76 66, 74 65Z"/>
+                                        <path class="muscle-path" data-name="Anterior Deltoid" data-group="shoulders" d="M126 65 C132 68, 138 76, 139 88 C134 89, 128 84, 124 74 C123 70, 124 66, 126 65Z"/>
+                                        <path class="muscle-path" data-name="Lateral Deltoid" data-group="shoulders" d="M61 88 C59 96, 60 105, 64 112 C67 104, 66 94, 62 88Z"/>
+                                        <path class="muscle-path" data-name="Lateral Deltoid" data-group="shoulders" d="M139 88 C141 96, 140 105, 136 112 C133 104, 134 94, 138 88Z"/>
+                                        <path class="muscle-path" data-name="Pectoralis Major (Clavicular)" data-group="chest" d="M78 66 C88 66, 98 66, 99 67 L99 82 C90 82, 81 78, 76 73Z"/>
+                                        <path class="muscle-path" data-name="Pectoralis Major (Clavicular)" data-group="chest" d="M122 66 C112 66, 102 66, 101 67 L101 82 C110 82, 119 78, 124 73Z"/>
+                                        <path class="muscle-path" data-name="Pectoralis Major (Sternal)" data-group="chest" d="M76 74 C82 79, 90 83, 99 83 L98 110 C86 110, 73 99, 69 88Z"/>
+                                        <path class="muscle-path" data-name="Pectoralis Major (Sternal)" data-group="chest" d="M124 74 C118 79, 110 83, 101 83 L102 110 C114 110, 127 99, 131 88Z"/>
+                                        <path class="muscle-path" data-name="Biceps Brachii" data-group="biceps" d="M65 113 C60 125, 60 142, 66 156 C70 145, 69 128, 66 113Z"/>
+                                        <path class="muscle-path" data-name="Biceps Brachii" data-group="biceps" d="M60 113 C56 125, 55 142, 61 155 C64 145, 64 128, 61 113Z"/>
+                                        <path class="muscle-path" data-name="Biceps Brachii" data-group="biceps" d="M135 113 C140 125, 140 142, 134 156 C130 145, 131 128, 134 113Z"/>
+                                        <path class="muscle-path" data-name="Biceps Brachii" data-group="biceps" d="M140 113 C144 125, 145 142, 139 155 C136 145, 136 128, 139 113Z"/>
+                                        <path class="muscle-path" data-name="Brachialis" data-group="biceps" d="M57 135 C54 145, 54 152, 57 160 C59 152, 59 144, 57 135Z"/>
+                                        <path class="muscle-path" data-name="Brachialis" data-group="biceps" d="M143 135 C146 145, 146 152, 143 160 C141 152, 141 144, 143 135Z"/>
+                                        <path class="muscle-path" data-name="Brachioradialis" data-group="forearms" d="M58 160 C51 175, 46 198, 49 220 C54 210, 61 185, 64 162Z"/>
+                                        <path class="muscle-path" data-name="Brachioradialis" data-group="forearms" d="M142 160 C149 175, 154 198, 151 220 C146 210, 139 185, 136 162Z"/>
+                                        <path class="muscle-path" data-name="Forearm Flexors" data-group="forearms" d="M64 163 C61 185, 55 210, 50 221 C56 220, 64 195, 66 165Z"/>
+                                        <path class="muscle-path" data-name="Forearm Flexors" data-group="forearms" d="M136 163 C139 185, 145 210, 150 221 C144 220, 136 195, 134 165Z"/>
+                                        <path class="muscle-path" data-name="Rectus Abdominis" data-group="core" d="M84 112 C88 112, 97 112, 98 112 L98 128 C91 128, 85 127, 83 126Z"/>
+                                        <path class="muscle-path" data-name="Rectus Abdominis" data-group="core" d="M116 112 C112 112, 103 112, 102 112 L102 128 C109 128, 115 127, 117 126Z"/>
+                                        <path class="muscle-path" data-name="Rectus Abdominis" data-group="core" d="M83 130 C88 130, 97 130, 98 130 L98 147 C91 147, 85 146, 82 144Z"/>
+                                        <path class="muscle-path" data-name="Rectus Abdominis" data-group="core" d="M117 130 C112 130, 103 130, 102 130 L102 147 C109 147, 115 146, 118 144Z"/>
+                                        <path class="muscle-path" data-name="Rectus Abdominis" data-group="core" d="M82 149 C88 149, 97 149, 98 149 L98 168 C92 166, 86 162, 81 158Z"/>
+                                        <path class="muscle-path" data-name="Rectus Abdominis" data-group="core" d="M118 149 C112 149, 103 149, 102 149 L102 168 C108 166, 114 162, 119 158Z"/>
+                                        <path class="muscle-path" data-name="Serratus Anterior" data-group="core" d="M69 92 C74 97, 78 103, 81 110 L78 115 C74 108, 70 101, 67 96Z"/>
+                                        <path class="muscle-path" data-name="Serratus Anterior" data-group="core" d="M131 92 C126 97, 122 103, 119 110 L122 115 C126 108, 130 101, 133 96Z"/>
+                                        <path class="muscle-path" data-name="External Obliques" data-group="core" d="M78 117 C81 125, 81 145, 80 162 C74 154, 70 140, 71 122Z"/>
+                                        <path class="muscle-path" data-name="External Obliques" data-group="core" d="M122 117 C119 125, 119 145, 120 162 C126 154, 130 140, 129 122Z"/>
+                                        <path class="muscle-path" data-name="Rectus Femoris" data-group="legs" d="M84 180 C90 180, 96 180, 97 180 L95 260 C90 258, 86 242, 83 220Z"/>
+                                        <path class="muscle-path" data-name="Rectus Femoris" data-group="legs" d="M116 180 C110 180, 104 180, 103 180 L105 260 C110 258, 114 242, 117 220Z"/>
+                                        <path class="muscle-path" data-name="Vastus Lateralis" data-group="legs" d="M73 182 C64 210, 62 250, 72 285 C78 270, 81 228, 82 182Z"/>
+                                        <path class="muscle-path" data-name="Vastus Lateralis" data-group="legs" d="M127 182 C136 210, 138 250, 128 285 C122 270, 119 228, 118 182Z"/>
+                                        <path class="muscle-path" data-name="Vastus Medialis" data-group="legs" d="M84 252 C91 252, 96 256, 95 285 C89 285, 84 272, 83 258Z"/>
+                                        <path class="muscle-path" data-name="Vastus Medialis" data-group="legs" d="M116 252 C109 252, 104 256, 105 285 C111 285, 116 272, 117 258Z"/>
+                                        <ellipse cx="83" cy="298" rx="5" ry="6" class="bone-path"/>
+                                        <ellipse cx="117" cy="298" rx="5" ry="6" class="bone-path"/>
+                                        <path class="muscle-path" data-name="Tibialis Anterior" data-group="calves" d="M73 310 C66 335, 68 380, 75 410 C82 400, 83 350, 82 310Z"/>
+                                        <path class="muscle-path" data-name="Tibialis Anterior" data-group="calves" d="M127 310 C134 335, 132 380, 125 410 C118 400, 117 350, 118 310Z"/>
+                                        <path class="muscle-path" data-name="Gastrocnemius" data-group="calves" d="M68 320 C62 335, 63 360, 68 375 C70 360, 69 335, 68 320Z"/>
+                                        <path class="muscle-path" data-name="Gastrocnemius" data-group="calves" d="M132 320 C138 335, 137 360, 132 375 C130 360, 131 335, 132 320Z"/>
+                                    </g>
+                                </svg>
+                                <span class="view-label">Front</span>
+                            </div>
+                            <!-- BACK -->
+                            <div class="body-map-col">
+                                <svg class="body-svg" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg">
+                                    <g id="back-body">
+                                        <path class="bone-path" d="M88 32 C88 18, 112 18, 112 32 C112 46, 88 46, 88 32Z"/>
+                                        <path class="muscle-path" data-name="Splenius Capitis" data-group="back" d="M92 46 L108 46 L105 58 L95 58Z"/>
+                                        <path class="muscle-path" data-name="Trapezius (Upper)" data-group="back" d="M92 46 L108 46 L126 65 L74 65Z"/>
+                                        <path class="muscle-path" data-name="Trapezius (Middle)" data-group="back" d="M74 65 L126 65 L112 95 L88 95Z"/>
+                                        <path class="muscle-path" data-name="Trapezius (Lower)" data-group="back" d="M88 95 L112 95 L100 128Z"/>
+                                        <path class="muscle-path" data-name="Infraspinatus" data-group="back" d="M72 68 C64 72, 63 85, 73 95 C80 92, 82 80, 72 68Z"/>
+                                        <path class="muscle-path" data-name="Infraspinatus" data-group="back" d="M128 68 C136 72, 137 85, 127 95 C120 92, 118 80, 128 68Z"/>
+                                        <path class="muscle-path" data-name="Teres Major" data-group="back" d="M73 96 C65 100, 68 110, 77 114 C82 108, 83 100, 73 96Z"/>
+                                        <path class="muscle-path" data-name="Teres Major" data-group="back" d="M127 96 C135 100, 132 110, 123 114 C118 108, 117 100, 127 96Z"/>
+                                        <path class="muscle-path" data-name="Posterior Deltoid" data-group="shoulders" d="M62 68 C56 75, 55 88, 62 102 C67 95, 70 82, 62 68Z"/>
+                                        <path class="muscle-path" data-name="Posterior Deltoid" data-group="shoulders" d="M138 68 C144 75, 145 88, 138 102 C133 95, 130 82, 138 68Z"/>
+                                        <path class="muscle-path" data-name="Triceps (Long Head)" data-group="triceps" d="M61 105 C57 118, 58 135, 63 148 C66 135, 66 120, 61 105Z"/>
+                                        <path class="muscle-path" data-name="Triceps (Lateral Head)" data-group="triceps" d="M56 106 C51 118, 52 132, 57 142 C60 132, 59 120, 56 106Z"/>
+                                        <path class="muscle-path" data-name="Triceps (Long Head)" data-group="triceps" d="M139 105 C143 118, 142 135, 137 148 C134 135, 134 120, 139 105Z"/>
+                                        <path class="muscle-path" data-name="Triceps (Lateral Head)" data-group="triceps" d="M144 106 C149 118, 148 132, 143 142 C140 132, 141 120, 144 106Z"/>
+                                        <path class="muscle-path" data-name="Latissimus Dorsi" data-group="back" d="M77 114 L98 129 L86 162 C74 142, 70 125, 77 114Z"/>
+                                        <path class="muscle-path" data-name="Latissimus Dorsi" data-group="back" d="M123 114 L102 129 L114 162 C126 142, 130 125, 123 114Z"/>
+                                        <path class="muscle-path" data-name="Erector Spinae" data-group="back" d="M93 130 L107 130 L104 172 L96 172Z"/>
+                                        <path class="muscle-path" data-name="Gluteus Medius" data-group="glutes" d="M72 165 C68 175, 70 188, 76 195 C82 188, 80 172, 72 165Z"/>
+                                        <path class="muscle-path" data-name="Gluteus Medius" data-group="glutes" d="M128 165 C132 175, 130 188, 124 195 C118 188, 120 172, 128 165Z"/>
+                                        <path class="muscle-path" data-name="Gluteus Maximus" data-group="glutes" d="M76 172 C71 185, 70 205, 98 210 C98 190, 88 175, 76 172Z"/>
+                                        <path class="muscle-path" data-name="Gluteus Maximus" data-group="glutes" d="M124 172 C129 185, 130 205, 102 210 C102 190, 112 175, 124 172Z"/>
+                                        <path class="muscle-path" data-name="Hamstrings (Biceps Femoris)" data-group="legs" d="M72 212 C68 238, 68 270, 82 290 C84 270, 82 235, 72 212Z"/>
+                                        <path class="muscle-path" data-name="Hamstrings (Semitendinosus)" data-group="legs" d="M83 212 C83 235, 85 270, 95 290 C96 270, 93 235, 83 212Z"/>
+                                        <path class="muscle-path" data-name="Hamstrings (Biceps Femoris)" data-group="legs" d="M128 212 C132 238, 132 270, 118 290 C116 270, 118 235, 128 212Z"/>
+                                        <path class="muscle-path" data-name="Hamstrings (Semitendinosus)" data-group="legs" d="M117 212 C117 235, 115 270, 105 290 C104 270, 107 235, 117 212Z"/>
+                                        <path class="muscle-path" data-name="Gastrocnemius (Lateral)" data-group="calves" d="M72 305 C62 325, 62 360, 75 385 C77 365, 76 330, 72 305Z"/>
+                                        <path class="muscle-path" data-name="Gastrocnemius (Medial)" data-group="calves" d="M84 305 C85 330, 84 365, 76 385 C83 360, 85 325, 84 305Z"/>
+                                        <path class="muscle-path" data-name="Gastrocnemius (Lateral)" data-group="calves" d="M128 305 C138 325, 138 360, 125 385 C123 365, 124 330, 128 305Z"/>
+                                        <path class="muscle-path" data-name="Gastrocnemius (Medial)" data-group="calves" d="M116 305 C115 330, 116 365, 124 385 C117 360, 115 325, 116 305Z"/>
+                                        <path class="muscle-path" data-name="Soleus" data-group="calves" d="M70 375 C66 390, 68 410, 75 422 C78 410, 77 390, 70 375Z"/>
+                                        <path class="muscle-path" data-name="Soleus" data-group="calves" d="M130 375 C134 390, 132 410, 125 422 C122 410, 123 390, 130 375Z"/>
+                                    </g>
+                                </svg>
+                                <span class="view-label">Back</span>
+                            </div>
+                        </div>
+                        <div class="legend-bar">
+                            <span class="legend-label">Novice</span>
+                            <div class="legend-gradient"></div>
+                            <span class="legend-label">Elite</span>
+                            <div class="legend-dots">
+                                <span class="dot" style="background:#1a3a5c;"></span>
+                                <span class="dot" style="background:#2a7a8a;"></span>
+                                <span class="dot" style="background:#4aaa6a;"></span>
+                                <span class="dot" style="background:#e6b84b;"></span>
+                                <span class="dot" style="background:#e67a3a;"></span>
+                                <span class="dot" style="background:#ff3333;"></span>
+                            </div>
+                        </div>
+                        <div class="rank-emoji-row">
+                            <span>🪵 Wood</span><span>🥉 Bronze</span><span>🥈 Silver</span>
+                            <span>🥇 Gold</span><span>💎 Platinum</span><span>⚡ Champion</span><span>🔱 Olympian</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RANKINGS -->
+            <div class="page" id="page-rankings">
+                <div class="card">
+                    <div class="flex-between">
+                        <span class="card-title">Rankings</span>
+                        <span class="badge" style="background:#1a1f28;padding:2px 12px;border-radius:40px;font-size:12px;color:#ccc;">0 – 900+</span>
+                    </div>
+                    <div id="rankGrid" class="rank-grid"></div>
+                    <div class="text-muted" style="font-size:12px;margin-top:12px;padding:12px;background:#0d0f12;border-radius:12px;">
+                        <strong>💡 Where you stand:</strong> Each rank reflects your overall LP average.
+                        <div style="margin-top:4px;font-size:11px;">🪵 Wood – starting · 🥉 Bronze – consistent · 🥈 Silver – solid · 🥇 Gold – advanced · 💎 Diamond – elite · ⚡ Champion – exceptional · 🏔️ Titan – near pro · 🔱 Olympian – world-class</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="active" data-page="home">
+                <span class="nav-icon">🏠</span> Home
+            </button>
+            <button data-page="body">
+                <span class="nav-icon">🔥</span> Body
+            </button>
+            <button data-page="log">
+                <span class="nav-icon">🏋️</span> Lift
+            </button>
+            <button data-page="notes">
+                <span class="nav-icon">📝</span> Notes
+            </button>
+            <button data-page="profile">
+                <span class="nav-icon">👤</span> Me
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONSTANTS & STATE
+        // ============================================================
+        const PROFILE_KEY = 'ascend_mobile_profile';
+        const LIFTS_KEY = 'ascend_mobile_lifts';
+        const NOTES_KEY = 'ascend_mobile_notes';
+
+        const exercises = [
+            { name: "Flat Barbell Bench Press", group: "CHEST · PRESS", muscles: ["chest", "triceps", "shoulders"],
+                anchor: "Bench Press", pct: 1.0, mode: "weight", weight: 0.8, estimated: true, type: "barbell" },
+            { name: "Incline Barbell Bench Press", group: "CHEST · PRESS", muscles: ["chest", "triceps", "shoulders"],
+                anchor: "Bench Press", pct: 0.85, mode: "weight", weight: 0.8, estimated: true, type: "barbell" },
+            { name: "Flat Dumbbell Press", group: "CHEST · PRESS", muscles: ["chest", "triceps", "shoulders"],
+                anchor: "Bench Press", pct: 0.85, mode: "weight", weight: 0.8, estimated: true, type: "dumbbell" },
+            { name: "Incline Dumbbell Press", group: "CHEST · PRESS", muscles: ["chest", "triceps", "shoulders"],
+                anchor: "Bench Press", pct: 0.75, mode: "weight", weight: 0.8, estimated: true, type: "dumbbell" },
+            { name: "Pec Deck Fly", group: "CHEST · FLY", muscles: ["chest"], anchor: "Bench Press", pct: 0.35,
+                mode: "weight", weight: 0.4, estimated: true, type: "machine" },
+            { name: "Pull-Ups", group: "BACK · LATS", muscles: ["back", "biceps"], anchor: "Pull-Up", pct: 1.0,
+                mode: "reps", weight: 0.9, estimated: false, type: "bodyweight" },
+            { name: "Lat Pulldown", group: "BACK · LATS", muscles: ["back", "biceps"], anchor: "Barbell Row", pct: 1.0,
+                mode: "weight", weight: 0.65, estimated: true, type: "machine" },
+            { name: "Barbell Bent-Over Row", group: "BACK · MID/UPPER", muscles: ["back", "biceps"], anchor: "Barbell Row",
+                pct: 1.0, mode: "weight", weight: 0.75, estimated: true, type: "barbell" },
+            { name: "Seated Cable Row", group: "BACK · MID/UPPER", muscles: ["back", "biceps"], anchor: "Barbell Row",
+                pct: 0.95, mode: "weight", weight: 0.75, estimated: true, type: "cable" },
+            { name: "Conventional Deadlift", group: "BACK · LOWER", muscles: ["back", "glutes", "legs"], anchor: "Deadlift",
+                pct: 1.0, mode: "weight", weight: 0.85, estimated: true, type: "barbell" },
+            { name: "Standing Barbell OHP", group: "SHOULDERS · PRESS", muscles: ["shoulders", "triceps"], anchor: "OHP",
+                pct: 1.0, mode: "weight", weight: 0.8, estimated: true, type: "barbell" },
+            { name: "Seated DB Shoulder Press", group: "SHOULDERS · PRESS", muscles: ["shoulders", "triceps"],
+                anchor: "OHP", pct: 0.85, mode: "weight", weight: 0.8, estimated: true, type: "dumbbell" },
+            { name: "DB Lateral Raise", group: "SHOULDERS · SIDE", muscles: ["shoulders"], anchor: "OHP", pct: 0.28,
+                mode: "weight", weight: 0.45, estimated: true, type: "dumbbell" },
+            { name: "Barbell Curl", group: "ARMS · BICEPS", muscles: ["biceps", "forearms"], anchor: "Barbell Curl",
+                pct: 1.0, mode: "weight", weight: 0.5, estimated: true, type: "barbell" },
+            { name: "Hammer Curl", group: "ARMS · BICEPS", muscles: ["biceps", "forearms"], anchor: "Barbell Curl",
+                pct: 0.90, mode: "weight", weight: 0.5, estimated: true, type: "dumbbell" },
+            { name: "Cable Pushdown", group: "ARMS · TRICEPS", muscles: ["triceps"], anchor: "Bench Press", pct: 0.40,
+                mode: "weight", weight: 0.5, estimated: true, type: "cable" },
+            { name: "Barbell Back Squat", group: "LEGS · QUADS", muscles: ["legs", "glutes"], anchor: "Squat", pct: 1.0,
+                mode: "weight", weight: 0.75, estimated: true, type: "barbell" },
+            { name: "Leg Press", group: "LEGS · QUADS", muscles: ["legs", "glutes"], anchor: "Squat", pct: 1.80,
+                mode: "weight", weight: 0.75, estimated: true, type: "machine" },
+            { name: "Lying Leg Curl", group: "LEGS · HAMSTRINGS", muscles: ["legs"], anchor: "Deadlift", pct: 0.35,
+                mode: "weight", weight: 0.55, estimated: true, type: "machine" },
+            { name: "Barbell Hip Thrust", group: "GLUTES", muscles: ["glutes", "legs"], anchor: "Hip Thrust", pct: 1.0,
+                mode: "weight", weight: 0.65, estimated: true, type: "barbell" },
+            { name: "Standing Calf Raise", group: "CALVES", muscles: ["calves"], anchor: "Calf Raise", pct: 1.0,
+                mode: "weight", weight: 0.45, estimated: true, type: "machine" },
+            { name: "Hanging Leg Raise", group: "CORE & ABS", muscles: ["core"], anchor: "SPECIAL", pct: 1.0, mode: "reps",
+                weight: 0.5, estimated: false, type: "bodyweight" },
+            { name: "Ab Wheel Rollout", group: "CORE & ABS", muscles: ["core"], anchor: "SPECIAL", pct: 1.0, mode: "reps",
+                weight: 0.5, estimated: false, type: "bodyweight" }
+        ];
+
+        const TIER_NAMES = ['Wood', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Champion', 'Titan', 'Olympian'];
+        const ANCHORS = {
+            "Squat": [0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75],
+            "Deadlift": [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0],
+            "Bench Press": [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5],
+            "OHP": [0.35, 0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.4, 1.55],
+            "Barbell Row": [0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0],
+            "Barbell Curl": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+            "Hip Thrust": [0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75],
+            "Calf Raise": [0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75]
+        };
+        const PULL = { male: [1, 3, 5, 8, 12, 16, 20, 25, 30], female: [1, 2, 3, 4, 6, 8, 10, 13, 16] };
+        const SPECIAL = {
+            "Hanging Leg Raise": [1, 3, 5, 8, 12, 16, 20, 25, 30],
+            "Ab Wheel Rollout": [1, 2, 3, 5, 8, 11, 14, 18, 22]
+        };
+
+        let profile = { age: 25, sex: 'male', bw: 75 };
+        try { profile = { ...profile, ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') } } catch (e) {}
+        let lifts = [];
+        try { const x = JSON.parse(localStorage.getItem(LIFTS_KEY) || '[]');
+            lifts = Array.isArray(x) ? x : [] } catch (e) { lifts = [] }
+        let notes = [];
+        try { const x = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+            notes = Array.isArray(x) ? x : [] } catch (e) { notes = [] }
+        let selected = null;
+        let editingNoteId = null;
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function ageFactor(a) {
+            if (a < 20) return 0.9;
+            if (a <= 40) return 1.0;
+            return Math.max(0.7, 1.0 - 0.04 * Math.floor((a - 40) / 10));
+        }
+
+        function tier(lp) {
+            if (!Number.isFinite(lp)) return 'UNDEFINED';
+            return TIER_NAMES[Math.min(8, Math.max(0, Math.floor(lp / 100)))];
+        }
+
+        function sexMultiplier(anchor) {
+            if (profile.sex !== 'female') return 1;
+            if (['Bench Press', 'OHP'].includes(anchor)) return 0.65;
+            if (['Barbell Row', 'Barbell Curl'].includes(anchor)) return 0.70;
+            if (['Squat', 'Deadlift', 'Hip Thrust', 'Calf Raise'].includes(anchor)) return 0.80;
+            return 0.75;
+        }
+
+        function scoreAgainst(value, thresholds) {
+            if (value <= thresholds[0]) return Math.max(0, 100 * value / thresholds[0]);
+            for (let i = 1; i < thresholds.length; i++) {
+                if (value < thresholds[i]) {
+                    return i * 100 + 100 * (value - thresholds[i - 1]) / (thresholds[i] - thresholds[i - 1]);
+                }
+            }
+            const top = thresholds[8];
+            return 800 + 100 * (value - top) / top;
+        }
+
+        function calculate(l) {
+            const ex = exercises.find(e => e.name === l.exercise);
+            if (!ex) return { lp: NaN, tier: 'UNDEFINED' };
+            const reps = Number(l.reps),
+                weight = Number(l.weight) || 0;
+            if (!Number.isFinite(reps) || reps <= 0) return { lp: NaN, tier: 'UNDEFINED' };
+            let thresholds, value, unit, e1rm = null,
+                relative = null;
+            let effectiveWeight = weight;
+            if (ex.type === 'dumbbell' && weight > 0) effectiveWeight = weight * 2;
+
+            if (ex.mode === 'weight') {
+                if (effectiveWeight <= 0 || !profile.bw) return { lp: NaN, tier: 'UNDEFINED' };
+                e1rm = effectiveWeight * (1 + Math.min(reps, 10) / 30);
+                relative = e1rm / profile.bw;
+                thresholds = ANCHORS[ex.anchor].map(v => v * ex.pct * sexMultiplier(ex.anchor) * ageFactor(profile.age));
+                value = relative;
+                unit = '× bodyweight';
+            } else if (ex.anchor === 'Pull-Up') {
+                thresholds = PULL[profile.sex].map(v => v * ex.pct * ageFactor(profile.age));
+                value = reps;
+                unit = 'reps';
+            } else {
+                const spec = SPECIAL[ex.name] || [1, 3, 5, 8, 12, 16, 20, 25, 30];
+                thresholds = spec.map(v => v * ageFactor(profile.age));
+                value = reps;
+                unit = 'reps';
+            }
+            const lp = Math.max(0, scoreAgainst(value, thresholds));
+            const idx = Math.min(8, Math.floor(lp / 100));
+            return { ex, e1rm, relative, value, thresholds, unit, lp, tier: TIER_NAMES[idx], within: lp % 100,
+                estimated: !!ex.estimated, ageFactor: ageFactor(profile.age), effectiveWeight };
+        }
+
+        function bestByExercise() {
+            const best = {};
+            lifts.forEach(l => {
+                const c = calculate(l);
+                if (Number.isFinite(c.lp) && (!best[l.exercise] || c.lp > best[l.exercise].lp)) best[l.exercise] = c;
+            });
+            return Object.values(best);
+        }
+
+        function overall() {
+            const scores = bestByExercise().map(c => c.lp);
+            if (!scores.length) return null;
+            return scores.reduce((a, b) => a + b, 0) / scores.length;
+        }
+
+        function getRankColor(lp) {
+            if (!Number.isFinite(lp) || lp <= 0) return { fill: '#12151b', stroke: '#222733', glow: 'none' };
+            const n = Math.min(1, lp / 800);
+            let fill, stroke, glow;
+            if (lp < 200) {
+                fill = `rgba(26, 90, 160, ${0.55 + n * 0.3})`;
+                stroke = '#3a9eff';
+                glow = 'drop-shadow(0 0 6px rgba(58, 158, 255, 0.8))';
+            } else if (lp < 400) {
+                fill = `rgba(230, 184, 75, ${0.55 + n * 0.3})`;
+                stroke = '#f0c85a';
+                glow = 'drop-shadow(0 0 9px rgba(240, 200, 90, 0.9))';
+            } else if (lp < 600) {
+                fill = `rgba(0, 220, 200, ${0.65 + n * 0.3})`;
+                stroke = '#00ffd5';
+                glow = 'drop-shadow(0 0 12px rgba(0, 255, 213, 0.95))';
+            } else {
+                fill = `rgba(255, 50, 50, ${0.75 + n * 0.25})`;
+                stroke = '#ff3333';
+                glow = 'drop-shadow(0 0 16px rgba(255, 51, 51, 1))';
+            }
+            return { fill, stroke, glow };
+        }
+
+        function getRankClass(rank) {
+            return rank.toLowerCase();
+        }
+
+        // ============================================================
+        // NAVIGATION - FIXED FOR TOUCH
+        // ============================================================
+        function go(pageId) {
+            console.log('Navigating to:', pageId);
+
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+            });
+
+            // Show target page
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.add('active');
+                console.log('Showing page:', pageId);
+            } else {
+                console.error('Page not found:', pageId);
+                return;
+            }
+
+            // Update bottom nav
+            document.querySelectorAll('.bottom-nav button').forEach(b => {
+                b.classList.remove('active');
+            });
+            const navBtn = document.querySelector(`.bottom-nav button[data-page="${pageId}"]`);
+            if (navBtn) {
+                navBtn.classList.add('active');
+            }
+
+            // Render content
+            if (pageId === 'home') renderHome();
+            if (pageId === 'body') renderBodyMap();
+            if (pageId === 'lifts') renderSavedLifts();
+            if (pageId === 'profile') {
+                document.getElementById('age').value = profile.age;
+                document.getElementById('sex').value = profile.sex;
+                document.getElementById('bodyweight').value = profile.bw;
+            }
+            if (pageId === 'rankings') renderRankings();
+            if (pageId === 'notes') renderNotes();
+            if (pageId === 'log') {
+                document.getElementById('exerciseList').style.display = 'none';
+                document.getElementById('result').style.display = 'none';
+            }
+
+            updateHeaderRank();
+
+            // Scroll to top of page
+            if (target) {
+                target.scrollTop = 0;
+            }
+        }
+
+        function updateHeaderRank() {
+            const score = overall();
+            const el = document.getElementById('headerRank');
+            if (Number.isFinite(score)) {
+                el.textContent = tier(score);
+            } else {
+                el.textContent = '—';
+            }
+        }
+
+        // ============================================================
+        // EVENT BINDING - FIXED FOR TOUCH
+        // ============================================================
+        function bindEvents() {
+            // Bottom nav buttons
+            document.querySelectorAll('.bottom-nav button').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    if (page) go(page);
+                });
+                // Also handle touch events
+                btn.addEventListener('touchstart', function(e) {
+                    // Just prevent double-firing, click will handle it
+                }, { passive: true });
+            });
+
+            // Home grid buttons
+            document.querySelectorAll('.home-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    if (page) go(page);
+                });
+                btn.addEventListener('touchstart', function(e) {
+                    // Passive touch handler
+                }, { passive: true });
+            });
+
+            // Profile save button
+            document.getElementById('saveProfileBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                saveProfile();
+            });
+
+            // Save lift button
+            document.getElementById('saveLiftBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                saveLift();
+            });
+
+            // Clear lifts button
+            document.getElementById('clearLiftsBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearAllLiftData();
+            });
+
+            // Notes buttons
+            document.getElementById('saveNoteBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                saveNote();
+            });
+            document.getElementById('cancelNoteBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                cancelNote();
+            });
+
+            // Exercise search - handle touch
+            document.getElementById('search').addEventListener('focus', function() {
+                openExerciseList();
+            });
+        }
+
+        // ============================================================
+        // HOME
+        // ============================================================
+        function renderHome() {
+            const score = overall();
+            const rankEl = document.getElementById('homeRank');
+            const lpEl = document.getElementById('homeLP');
+            if (!Number.isFinite(score)) {
+                rankEl.textContent = 'NO RANK';
+                lpEl.textContent = 'Save a lift to start';
+            } else {
+                rankEl.textContent = tier(score);
+                lpEl.textContent = Math.round(score) + ' total LP';
+            }
+            updateHeaderRank();
+        }
+
+        // ============================================================
+        // PROFILE
+        // ============================================================
+        function saveProfile() {
+            const a = Number(document.getElementById('age').value);
+            const bw = Number(document.getElementById('bodyweight').value);
+            if (!Number.isFinite(a) || a <= 0 || !Number.isFinite(bw) || bw <= 0) {
+                document.getElementById('profileMsg').textContent = 'Enter valid age and body weight.';
+                return;
+            }
+            profile = { age: a, sex: document.getElementById('sex').value, bw: bw };
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+            document.getElementById('profileMsg').textContent = '✓ Profile saved.';
+            renderHome();
+            renderBodyMap();
+        }
+
+        // ============================================================
+        // EXERCISE LIST
+        // ============================================================
+        function renderExerciseList() {
+            const list = document.getElementById('exerciseList');
+            list.style.display = 'block';
+            const q = document.getElementById('search').value.toLowerCase().trim();
+            list.innerHTML = '';
+            const matches = exercises.filter(e => e.name.toLowerCase().includes(q));
+            let last = '';
+            matches.forEach(e => {
+                if (e.group !== last) {
+                    last = e.group;
+                    const g = document.createElement('div');
+                    g.className = 'exercise-item';
+                    g.style.cssText =
+                        'padding:9px 13px;color:var(--accent);font-weight:bold;background:#0d0f12;border-bottom:1px solid var(--line);font-size:12px;';
+                    g.textContent = e.group;
+                    list.appendChild(g);
+                }
+                const d = document.createElement('div');
+                d.className = 'exercise-item';
+                d.innerHTML = `<span class="ex-name">${e.name}</span>`;
+                d.addEventListener('click', function() {
+                    selected = e.name;
+                    document.getElementById('search').value = e.name;
+                    const typeHint = e.type === 'dumbbell' ? ' (per hand)' : e.type === 'barbell' ? ' (total)' :
+                        '';
+                    document.getElementById('selectedText').textContent = 'Selected: ' + e.name + (e.mode !==
+                        'weight' ? ' (bodyweight)' : '') + typeHint;
+                    document.getElementById('weightHint').textContent = e.type === 'dumbbell' ? '— per hand' :
+                        '— total';
+                    list.style.display = 'none';
+                });
+                list.appendChild(d);
+            });
+            if (!matches.length) {
+                list.innerHTML = '<div class="exercise-item" style="color:var(--muted);text-align:center;">No matches</div>';
+            }
+        }
+
+        function openExerciseList() {
+            const list = document.getElementById('exerciseList');
+            if (list.style.display === 'none') {
+                document.getElementById('search').value = '';
+                selected = null;
+                document.getElementById('selectedText').textContent = 'No exercise selected';
+                renderExerciseList();
+            }
+        }
+
+        // ============================================================
+        // SAVE LIFT
+        // ============================================================
+        function saveLift() {
+            if (!selected) {
+                document.getElementById('liftMsg').textContent = 'Select an exercise.';
+                return;
+            }
+            const ex = exercises.find(e => e.name === selected);
+            const needsWeight = ex && ex.mode === 'weight';
+            const w = Number(document.getElementById('liftWeight').value);
+            const r = Number(document.getElementById('liftReps').value);
+            if (needsWeight && (!Number.isFinite(w) || w <= 0)) {
+                document.getElementById('liftMsg').textContent = 'Enter a valid weight.';
+                return;
+            }
+            if (!Number.isFinite(r) || r <= 0) {
+                document.getElementById('liftMsg').textContent = 'Enter valid reps.';
+                return;
+            }
+            const l = { id: Date.now(), exercise: selected, weight: w, reps: r, date: new Date().toISOString() };
+            lifts.push(l);
+            localStorage.setItem(LIFTS_KEY, JSON.stringify(lifts));
+            const c = calculate(l);
+
+            const resultEl = document.getElementById('result');
+            resultEl.style.display = 'block';
+            document.getElementById('resultExercise').textContent = l.exercise;
+            document.getElementById('resultRank').textContent = c.tier;
+            document.getElementById('resultLP').textContent = Math.round(c.lp) + ' LP';
+            document.getElementById('fill').style.width = (Math.round(c.lp) % 100) + '%';
+            const typeNote = ex.type === 'dumbbell' ? ` (${w}kg per hand = ${(w*2).toFixed(1)}kg total)` : '';
+            document.getElementById('explain').innerHTML = (c.ex.mode === 'weight') ?
+                `e1RM: ${c.e1rm.toFixed(1)} kg${typeNote}<br>Relative: ${c.relative.toFixed(3)}× bodyweight` :
+                `${c.value} ${c.unit}`;
+
+            document.getElementById('liftMsg').textContent = '✓ Lift saved!';
+            document.getElementById('liftWeight').value = '';
+            document.getElementById('liftReps').value = '';
+            renderHome();
+            renderBodyMap();
+        }
+
+        // ============================================================
+        // BODY MAP
+        // ============================================================
+        function renderBodyMap() {
+            const groups = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'legs', 'glutes', 'core', 'calves',
+                'forearms'
+            ];
+            const scores = {};
+            groups.forEach(g => scores[g] = []);
+
+            bestByExercise().forEach(c => {
+                if (c.ex && c.ex.muscles) {
+                    c.ex.muscles.forEach(m => { if (scores[m]) scores[m].push(c.lp); });
+                }
+            });
+
+            document.querySelectorAll('.muscle-path').forEach(path => {
+                const group = path.getAttribute('data-group');
+                const muscleName = path.getAttribute('data-name');
+                const sc = scores[group] || [];
+                const avg = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null;
+                const style = getRankColor(avg);
+
+                path.style.fill = style.fill;
+                path.style.stroke = style.stroke;
+                path.style.filter = style.glow;
+
+                path.addEventListener('click', function(e) {
+                    const rName = Number.isFinite(avg) ? tier(avg) : 'Unranked';
+                    const lpVal = Number.isFinite(avg) ? Math.round(avg) + ' LP' : '0 LP';
+                    const tooltip = document.getElementById('svgTooltip');
+                    document.getElementById('ttTitle').textContent = muscleName;
+                    document.getElementById('ttRank').textContent = `${rName} · ${lpVal}`;
+                    document.getElementById('ttLifts').textContent = `${sc.length} lift${sc.length !== 1 ? 's' : ''} recorded`;
+                    tooltip.style.display = 'block';
+                    const rect = this.getBoundingClientRect();
+                    const container = document.getElementById('bodyMapContainer').getBoundingClientRect();
+                    tooltip.style.left = (rect.left - container.left + rect.width / 2 - 60) + 'px';
+                    tooltip.style.top = (rect.top - container.top - 50) + 'px';
+                    setTimeout(() => { tooltip.style.display = 'none'; }, 2500);
+                });
+            });
+        }
+
+        // ============================================================
+        // NOTES
+        // ============================================================
+        function renderNotes() {
+            const container = document.getElementById('notesList');
+            const countBadge = document.getElementById('noteCount');
+            if (!container) return;
+
+            countBadge.textContent = notes.length;
+
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <div class="empty-text">No Notes Yet</div>
+                        <div class="empty-sub">Write your first note above</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...notes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = sorted.map(note => {
+                const date = new Date(note.createdAt);
+                const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const preview = note.content.length > 80 ? note.content.slice(0, 80) + '...' : note.content;
+
+                return `
+                    <div class="note-item" data-note-id="${note.id}">
+                        <div class="flex-between">
+                            <span class="note-date">${formattedDate}</span>
+                            <span class="note-date">${note.content.split(' ').length} words</span>
+                        </div>
+                        <div class="note-preview">${preview}</div>
+                        <div class="note-actions">
+                            <button class="edit-note-btn" data-id="${note.id}">✏️ Edit</button>
+                            <button class="delete-note-btn" data-id="${note.id}">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Bind note events
+            container.querySelectorAll('.edit-note-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    openNoteForEdit(this.getAttribute('data-id'));
+                });
+            });
+            container.querySelectorAll('.delete-note-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    deleteNote(this.getAttribute('data-id'));
+                });
+            });
+            container.querySelectorAll('.note-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const id = this.getAttribute('data-note-id');
+                    if (id) openNoteForEdit(id);
+                });
+            });
+        }
+
+        function saveNote() {
+            const input = document.getElementById('noteInput');
+            const content = input.value.trim();
+
+            if (!content) {
+                input.style.borderColor = '#ff3333';
+                setTimeout(() => { input.style.borderColor = ''; }, 1000);
+                return;
+            }
+
+            if (editingNoteId) {
+                const index = notes.findIndex(n => n.id === editingNoteId);
+                if (index !== -1) {
+                    notes[index].content = content;
+                    notes[index].updatedAt = new Date().toISOString();
+                }
+                editingNoteId = null;
+            } else {
+                const newNote = {
+                    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    content: content,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                notes.push(newNote);
+            }
+
+            localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+            input.value = '';
+            renderNotes();
+        }
+
+        function openNoteForEdit(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            const input = document.getElementById('noteInput');
+            input.value = note.content;
+            editingNoteId = id;
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteNote(id) {
+            if (!confirm('Delete this note?')) return;
+            notes = notes.filter(n => n.id !== id);
+            localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+            if (editingNoteId === id) {
+                editingNoteId = null;
+                document.getElementById('noteInput').value = '';
+            }
+            renderNotes();
+        }
+
+        function cancelNote() {
+            document.getElementById('noteInput').value = '';
+            editingNoteId = null;
+        }
+
+        // ============================================================
+        // LIFTS LIST
+        // ============================================================
+        function renderSavedLifts() {
+            const container = document.getElementById('savedLifts');
+            container.innerHTML = '';
+            if (!lifts.length) {
+                container.innerHTML = '<div class="text-muted" style="text-align:center;padding:20px;">No lifts saved yet.</div>';
+                return;
+            }
+            lifts.slice().reverse().forEach(l => {
+                const c = calculate(l);
+                const rankClass = getRankClass(c.tier);
+                const div = document.createElement('div');
+                div.className = 'lift-item';
+                div.innerHTML = `
+                    <div class="lift-info">
+                        <div class="name">${l.exercise}</div>
+                        <div class="details">${l.weight} kg · ${l.reps} reps</div>
+                    </div>
+                    <span class="lift-rank-badge ${rankClass}">${c.tier}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // RANKINGS
+        // ============================================================
+        function renderRankings() {
+            const container = document.getElementById('rankGrid');
+            if (!container) return;
+            const tiers = [
+                { name: 'Wood', lp: '0 – 99', desc: 'Starting out' },
+                { name: 'Bronze', lp: '100 – 199', desc: 'Consistent training' },
+                { name: 'Silver', lp: '200 – 299', desc: 'Solid intermediate' },
+                { name: 'Gold', lp: '300 – 399', desc: 'Advanced lifter' },
+                { name: 'Platinum', lp: '400 – 499', desc: 'Highly proficient' },
+                { name: 'Diamond', lp: '500 – 599', desc: 'Exceptional strength' },
+                { name: 'Champion', lp: '600 – 699', desc: 'Near professional' },
+                { name: 'Titan', lp: '700 – 799', desc: 'Pro-caliber' },
+                { name: 'Olympian', lp: '800 – 900+', desc: 'World-class' }
+            ];
+            container.innerHTML = tiers.map(t => `
+                <div class="rank-row">
+                    <span class="rank-name">${t.name}</span>
+                    <span class="rank-lp">${t.lp}</span>
+                    <span class="rank-desc">${t.desc}</span>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // CLEAR DATA
+        // ============================================================
+        function clearAllLiftData() {
+            if (!confirm('Delete all lift data?')) return;
+            lifts = [];
+            localStorage.setItem(LIFTS_KEY, '[]');
+            document.getElementById('clearMsg').textContent = '✓ All lift data reset.';
+            renderSavedLifts();
+            renderHome();
+            renderBodyMap();
+        }
+
+        // ============================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                const notesPage = document.getElementById('page-notes');
+                if (notesPage && notesPage.classList.contains('active')) {
+                    e.preventDefault();
+                    saveNote();
+                }
+            }
+            if (e.key === 'Escape') {
+                const notesPage = document.getElementById('page-notes');
+                if (notesPage && notesPage.classList.contains('active')) {
+                    cancelNote();
+                    document.getElementById('noteInput').blur();
+                }
+            }
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔥 ASCEND Mobile starting...');
+
+            // Set profile values
+            document.getElementById('age').value = profile.age;
+            document.getElementById('sex').value = profile.sex;
+            document.getElementById('bodyweight').value = profile.bw;
+
+            // Bind all events
+            bindEvents();
+
+            // Render all views
+            renderHome();
+            renderRankings();
+            renderBodyMap();
+            renderNotes();
+            renderSavedLifts();
+            updateHeaderRank();
+
+            // Close exercise list on outside click
+            document.addEventListener('click', function(e) {
+                const list = document.getElementById('exerciseList');
+                const search = document.getElementById('search');
+                if (list && !list.contains(e.target) && e.target !== search) {
+                    list.style.display = 'none';
+                }
+            });
+
+            console.log('✅ ASCEND Mobile ready!');
+            console.log('📱 Optimized for iOS and Android');
+        });
+    </script>
+</body>
+</html>
